@@ -106,9 +106,7 @@ pub trait TokenTrait: Sized {
 /// Common ways to interract with a [`TokenCell`].
 ///
 /// Note that while many functions document fallihle behaviours, this behaviour is only reachable for tokens that perform runtime check. These are identifiable by their [`TokenTrait::ComparisonError`] type not being [`core::convert::Infallible`].
-pub trait UnsafeTokenCellTrait<T: ?Sized, Token: TokenTrait<ComparisonMaySpuriouslyEq = True>>:
-    Sync
-{
+pub trait UnsafeTokenCellTrait<T: ?Sized, Token: TokenTrait<ComparisonMaySpuriouslyEq = True>> {
     /// Attempts to construct a guard which [`Deref`]s to the inner data,
     /// but also allows recovering the `Token`.
     ///
@@ -374,7 +372,7 @@ impl<T: ?Sized, Token: TokenTrait> DerefMut for TokenCell<T, Token> {
     }
 }
 
-unsafe impl<T: ?Sized, Token: TokenTrait> Sync for TokenCell<T, Token> {}
+unsafe impl<T: ?Sized + Send + Sync, Token: TokenTrait> Sync for TokenCell<T, Token> {}
 
 impl<T: ?Sized, Token: TokenTrait<ComparisonMaySpuriouslyEq = True>> UnsafeTokenCellTrait<T, Token>
     for TokenCell<T, Token>
